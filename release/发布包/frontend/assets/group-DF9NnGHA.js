@@ -1,1 +1,0 @@
-import{t as e}from"./request-C3O6J_IE.js";function t(){return e.get(`/device-groups`)}function n(t){return e.post(`/device-groups`,t)}function r(t,n){return e.put(`/device-groups/${t}`,n)}function i(t){return e.delete(`/device-groups/${t}`)}export{r as i,i as n,t as r,n as t};

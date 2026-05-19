@@ -9,6 +9,9 @@ iot-backend/target/
 iot-frontend/node_modules/
 iot-frontend/dist/
 
+# Release
+release/
+
 # OS
 .DS_Store
 Thumbs.db

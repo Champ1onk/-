@@ -1,1 +1,0 @@
-import{t as e}from"./request-C3O6J_IE.js";function t(t){return e.get(`/bindings`,{params:t})}function n(t){return e.post(`/bindings`,t)}function r(t){return e.put(`/bindings/${t}/approve`)}function i(t){return e.put(`/bindings/${t}/reject`)}export{i,r as n,t as r,n as t};
