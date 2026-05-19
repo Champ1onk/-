@@ -1,0 +1,14 @@
+# IDEA
+.idea/
+*.iml
+
+# Maven
+iot-backend/target/
+
+# Node
+iot-frontend/node_modules/
+iot-frontend/dist/
+
+# OS
+.DS_Store
+Thumbs.db
