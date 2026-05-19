@@ -1,0 +1,1 @@
+import{t as e}from"./request-C3O6J_IE.js";function t(t){return e.post(`/auth/login`,t)}function n(t){return e.post(`/auth/register`,t)}export{n,t};

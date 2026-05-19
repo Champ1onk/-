@@ -1,0 +1,920 @@
+{
+  "info": {
+    "name": "物联网设备管理系统 API测试",
+    "description": "物联网设备管理系统全量接口测试集合\n包含8个模块，30条测试用例\n\n基础URL: http://localhost:8088/api",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8088/api",
+      "type": "string"
+    },
+    {
+      "key": "adminUserId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "adminRole",
+      "value": "admin",
+      "type": "string"
+    },
+    {
+      "key": "userUserId",
+      "value": "2",
+      "type": "string"
+    },
+    {
+      "key": "userRole",
+      "value": "user",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1-认证模块",
+      "item": [
+        {
+          "name": "TC01-管理员登录(正常)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('状态码200', function(){ pm.response.to.have.status(200); });",
+                  "pm.test('返回code=200', function(){",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql(200);",
+                  "  pm.expect(json.data.role).to.eql('admin');",
+                  "});",
+                  "pm.test('响应时间<500ms', function(){",
+                  "  pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\":\"admin\",\"password\":\"admin123\"}"
+            }
+          }
+        },
+        {
+          "name": "TC02-普通用户登录(正常)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('返回200', function(){",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql(200);",
+                  "  pm.expect(json.data.role).to.eql('user');",
+                  "  pm.collectionVariables.set('userUserId', json.data.userId);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\":\"zhangsan\",\"password\":\"123456\"}"
+            }
+          }
+        },
+        {
+          "name": "TC03-登录(异常-错误密码)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('返回500', function(){",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql(500);",
+                  "  pm.expect(json.message).to.include('用户名或密码');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\":\"admin\",\"password\":\"wrongpass\"}"
+            }
+          }
+        },
+        {
+          "name": "TC04-登录(异常-空用户名)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('返回500', function(){",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql(500);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\":\"\",\"password\":\"admin123\"}"
+            }
+          }
+        },
+        {
+          "name": "TC05-注册(正常)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('返回200', function(){",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/register",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\":\"testuser\",\"password\":\"123456\",\"nickname\":\"测试用户\"}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2-统计看板",
+      "item": [
+        {
+          "name": "TC06-首页看板数据(正常)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('返回200', function(){",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql(200);",
+                  "  pm.expect(json.data.totalDevices).to.be.a('number');",
+                  "  pm.expect(json.data.onlineCount).to.be.a('number');",
+                  "  pm.expect(json.data.offlineCount).to.be.a('number');",
+                  "  pm.expect(json.data.abnormalCount).to.be.a('number');",
+                  "  pm.expect(json.data.typeDistribution).to.be.an('array');",
+                  "});",
+                  "pm.test('响应时间<500ms', function(){",
+                  "  pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/statistics/dashboard",
+            "header": [
+              {"key": "X-User-Id", "value": "{{adminUserId}}"},
+              {"key": "X-User-Role", "value": "{{adminRole}}"}
+            ]
+          }
+        },
+        {
+          "name": "TC07-看板数据(权限-无Token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('返回401', function(){",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/statistics/dashboard"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3-设备管理",
+      "item": [
+        {
+          "name": "TC08-设备列表(正常-分页+搜索)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('返回200且分页正常', function(){",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql(200);",
+                  "  pm.expect(json.data.records).to.be.an('array');",
+                  "  pm.expect(json.data.total).to.be.greaterThan(0);",
+                  "});",
+                  "pm.test('响应时间<500ms', function(){",
+                  "  pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/devices?pageNum=1&pageSize=10&deviceName=温度",
+            "header": [
+              {"key": "X-User-Id", "value": "{{adminUserId}}"},
+              {"key": "X-User-Role", "value": "{{adminRole}}"}
+            ]
+          }
+        },
+        {
+          "name": "TC09-设备详情(正常)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('返回设备详情', function(){",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql(200);",
+                  "  pm.expect(json.data.deviceName).to.be.a('string');",
+                  "  pm.expect(json.data.deviceCode).to.be.a('string');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/devices/1",
+            "header": [
+              {"key": "X-User-Id", "value": "{{adminUserId}}"},
+              {"key": "X-User-Role", "value": "{{adminRole}}"}
+            ]
+          }
+        },
+        {
+          "name": "TC10-添加设备(正常)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('返回200', function(){",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/devices",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "X-User-Id", "value": "{{adminUserId}}"},
+              {"key": "X-User-Role", "value": "{{adminRole}}"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"deviceName\":\"测试设备\",\"deviceCode\":\"TEST-001\",\"deviceType\":\"传感器\",\"groupId\":1,\"location\":\"测试位置\"}"
+            }
+          }
+        },
+        {
+          "name": "TC11-添加设备(异常-重复编号)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('返回500设备编号已存在', function(){",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql(500);",
+                  "  pm.expect(json.message).to.include('设备编号');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/devices",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "X-User-Id", "value": "{{adminUserId}}"},
+              {"key": "X-User-Role", "value": "{{adminRole}}"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"deviceName\":\"重复设备\",\"deviceCode\":\"TEMP-A-001\",\"deviceType\":\"传感器\",\"groupId\":1}"
+            }
+          }
+        },
+        {
+          "name": "TC12-添加设备(权限-普通用户无权限)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('返回403权限不足', function(){",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql(403);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/devices",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "X-User-Id", "value": "{{userUserId}}"},
+              {"key": "X-User-Role", "value": "{{userRole}}"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"deviceName\":\"越权设备\",\"deviceCode\":\"HACK-001\",\"deviceType\":\"传感器\",\"groupId\":1}"
+            }
+          }
+        },
+        {
+          "name": "TC13-编辑设备(正常)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('返回200', function(){",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/devices/1",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "X-User-Id", "value": "{{adminUserId}}"},
+              {"key": "X-User-Role", "value": "{{adminRole}}"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"deviceName\":\"温度传感器A1(已更新)\",\"deviceType\":\"传感器\",\"groupId\":1,\"location\":\"生产车间A区-西墙\"}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4-设备分组",
+      "item": [
+        {
+          "name": "TC14-分组列表(正常)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('返回分组列表', function(){",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql(200);",
+                  "  pm.expect(json.data).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/device-groups",
+            "header": [
+              {"key": "X-User-Id", "value": "{{adminUserId}}"},
+              {"key": "X-User-Role", "value": "{{adminRole}}"}
+            ]
+          }
+        },
+        {
+          "name": "TC15-添加分组(正常)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('返回200', function(){",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/device-groups",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "X-User-Id", "value": "{{adminUserId}}"},
+              {"key": "X-User-Role", "value": "{{adminRole}}"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"groupName\":\"测试分组\",\"description\":\"测试分组描述\"}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5-设备状态",
+      "item": [
+        {
+          "name": "TC16-实时状态(正常)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('返回实时状态数据', function(){",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql(200);",
+                  "  pm.expect(json.data.deviceId).to.eql(1);",
+                  "  pm.expect(json.data.recordTime).to.be.a('string');",
+                  "});",
+                  "pm.test('响应时间<500ms', function(){",
+                  "  pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/device-status/1",
+            "header": [
+              {"key": "X-User-Id", "value": "{{userUserId}}"},
+              {"key": "X-User-Role", "value": "{{userRole}}"}
+            ]
+          }
+        },
+        {
+          "name": "TC17-实时状态(异常-不存在设备)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('返回200但data为null', function(){",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql(200);",
+                  "  pm.expect(json.data).to.be.null;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/device-status/9999",
+            "header": [
+              {"key": "X-User-Id", "value": "{{userUserId}}"},
+              {"key": "X-User-Role", "value": "{{userRole}}"}
+            ]
+          }
+        },
+        {
+          "name": "TC18-历史数据(正常-时间筛选)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('返回分页历史数据', function(){",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql(200);",
+                  "  pm.expect(json.data.records).to.be.an('array');",
+                  "  pm.expect(json.data.total).to.be.greaterThan(0);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/device-status/1/history?pageNum=1&pageSize=5&startTime=2026-05-01 00:00:00&endTime=2026-05-30 23:59:59",
+            "header": [
+              {"key": "X-User-Id", "value": "{{adminUserId}}"},
+              {"key": "X-User-Role", "value": "{{adminRole}}"}
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6-控制指令",
+      "item": [
+        {
+          "name": "TC19-下发开机指令(正常)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('返回200且指令成功', function(){",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql(200);",
+                  "  pm.expect(json.data.status).to.eql('success');",
+                  "});",
+                  "pm.test('响应时间<500ms', function(){",
+                  "  pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/commands",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "X-User-Id", "value": "{{userUserId}}"},
+              {"key": "X-User-Role", "value": "{{userRole}}"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"deviceId\":1,\"commandType\":\"power_on\"}"
+            }
+          }
+        },
+        {
+          "name": "TC20-下发关机指令(正常)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('返回200', function(){",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql(200);",
+                  "  pm.expect(json.data.status).to.eql('success');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/commands",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "X-User-Id", "value": "{{userUserId}}"},
+              {"key": "X-User-Role", "value": "{{userRole}}"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"deviceId\":1,\"commandType\":\"power_off\"}"
+            }
+          }
+        },
+        {
+          "name": "TC21-下发参数调节指令(正常)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('返回200且指令成功', function(){",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql(200);",
+                  "  pm.expect(json.data.commandType).to.eql('adjust');",
+                  "  pm.expect(json.data.commandParam).to.eql('temperature');",
+                  "  pm.expect(json.data.commandValue).to.eql('26.0');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/commands",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "X-User-Id", "value": "{{userUserId}}"},
+              {"key": "X-User-Role", "value": "{{userRole}}"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"deviceId\":1,\"commandType\":\"adjust\",\"commandParam\":\"temperature\",\"commandValue\":\"26.0\"}"
+            }
+          }
+        },
+        {
+          "name": "TC22-指令列表(正常)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('返回指令列表', function(){",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql(200);",
+                  "  pm.expect(json.data.records).to.be.an('array');",
+                  "  pm.expect(json.data.total).to.be.greaterThan(0);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/commands?pageNum=1&pageSize=10",
+            "header": [
+              {"key": "X-User-Id", "value": "{{adminUserId}}"},
+              {"key": "X-User-Role", "value": "{{adminRole}}"}
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "7-设备绑定",
+      "item": [
+        {
+          "name": "TC23-绑定列表-管理员(正常)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('管理员查看全部绑定', function(){",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql(200);",
+                  "  pm.expect(json.data.total).to.be.greaterThan(0);",
+                  "  pm.expect(json.data.records[0]).to.have.property('username');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/bindings?pageNum=1&pageSize=10",
+            "header": [
+              {"key": "X-User-Id", "value": "{{adminUserId}}"},
+              {"key": "X-User-Role", "value": "{{adminRole}}"}
+            ]
+          }
+        },
+        {
+          "name": "TC24-绑定列表-用户(正常)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('用户只能看自己的绑定', function(){",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/bindings?pageNum=1&pageSize=10",
+            "header": [
+              {"key": "X-User-Id", "value": "{{userUserId}}"},
+              {"key": "X-User-Role", "value": "{{userRole}}"}
+            ]
+          }
+        },
+        {
+          "name": "TC25-申请绑定(正常)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('返回200且状态为pending', function(){",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql(200);",
+                  "  pm.expect(json.data.status).to.eql('pending');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/bindings",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "X-User-Id", "value": "{{userUserId}}"},
+              {"key": "X-User-Role", "value": "{{userRole}}"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"deviceId\":3}"
+            }
+          }
+        },
+        {
+          "name": "TC26-审核通过(正常)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('返回200', function(){",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/bindings/4/approve",
+            "header": [
+              {"key": "X-User-Id", "value": "{{adminUserId}}"},
+              {"key": "X-User-Role", "value": "{{adminRole}}"}
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "8-用户管理(管理员)",
+      "item": [
+        {
+          "name": "TC27-用户列表(正常)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('返回用户列表且密码字段为空', function(){",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql(200);",
+                  "  pm.expect(json.data.records[0].password).to.be.null;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/users",
+            "header": [
+              {"key": "X-User-Id", "value": "{{adminUserId}}"},
+              {"key": "X-User-Role", "value": "{{adminRole}}"}
+            ]
+          }
+        },
+        {
+          "name": "TC28-用户列表(权限-普通用户被拒)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('返回403', function(){",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql(403);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/users",
+            "header": [
+              {"key": "X-User-Id", "value": "{{userUserId}}"},
+              {"key": "X-User-Role", "value": "{{userRole}}"}
+            ]
+          }
+        },
+        {
+          "name": "TC29-删除用户(正常)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('删除成功', function(){",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/users/5",
+            "header": [
+              {"key": "X-User-Id", "value": "{{adminUserId}}"},
+              {"key": "X-User-Role", "value": "{{adminRole}}"}
+            ]
+          }
+        },
+        {
+          "name": "TC30-删除管理员(异常-不允许)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('返回500不能删除管理员', function(){",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql(500);",
+                  "  pm.expect(json.message).to.include('不能删除');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/users/1",
+            "header": [
+              {"key": "X-User-Id", "value": "{{adminUserId}}"},
+              {"key": "X-User-Role", "value": "{{adminRole}}"}
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

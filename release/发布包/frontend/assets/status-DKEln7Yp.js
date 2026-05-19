@@ -1,0 +1,1 @@
+import{t as e}from"./request-C3O6J_IE.js";function t(t){return e.get(`/device-status/${t}`)}function n(t,n){return e.get(`/device-status/${t}/history`,{params:n})}export{t as n,n as t};

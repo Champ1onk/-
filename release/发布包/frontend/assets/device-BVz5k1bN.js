@@ -1,0 +1,1 @@
+import{t as e}from"./request-C3O6J_IE.js";function t(t){return e.get(`/devices`,{params:t})}function n(t){return e.get(`/devices/${t}`)}function r(t){return e.post(`/devices`,t)}function i(t,n){return e.put(`/devices/${t}`,n)}function a(t){return e.delete(`/devices/${t}`)}export{i as a,t as i,a as n,n as r,r as t};

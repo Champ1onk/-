@@ -1,0 +1,1 @@
+import{O as e,a as t,i as n,n as r,t as i}from"./index-BwsfrUge.js";var a=i(`user`,()=>{let i=e(r());function a(e){t(e),i.value=e}function o(){n(),i.value=null}return{user:i,login:a,logout:o}});export{a as t};
